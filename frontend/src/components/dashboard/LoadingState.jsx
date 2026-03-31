@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { CheckCircle2, CircleDashed } from 'lucide-react';
+import { CheckCircle2, CircleDashed, Loader2 } from 'lucide-react';
 
 const steps = [
   "Parsing your resume",
@@ -28,7 +28,7 @@ function LoadingState() {
         
         {/* Skeleton Guage */}
         <div className="relative w-40 h-20 overflow-hidden mb-4">
-          <div className="w-40 h-40 border-[20px] border-slate-200 rounded-full animate-pulse"></div>
+           <div className="w-40 h-40 border-[20px] border-slate-200 rounded-full animate-pulse"></div>
         </div>
         <div className="w-16 h-4 bg-slate-200 rounded-md mb-12 animate-pulse"></div>
 
@@ -53,7 +53,6 @@ function LoadingState() {
             {steps.map((step, index) => {
               const isCompleted = index < currentStep;
               const isActive = index === currentStep;
-              const isPending = index > currentStep;
 
               return (
                 <motion.div 
@@ -81,6 +80,18 @@ function LoadingState() {
               );
             })}
           </div>
+
+          {currentStep >= steps.length && (
+            <motion.div 
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-12 p-4 bg-white/60 backdrop-blur-sm rounded-xl border border-slate-200 flex items-center gap-3 text-slate-600 shadow-sm"
+            >
+              <Loader2 className="w-5 h-5 animate-spin text-indigo-500" />
+              <span className="font-semibold text-sm">Applying AI models to generate final score...</span>
+            </motion.div>
+          )}
+
         </div>
       </div>
 

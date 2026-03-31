@@ -9,6 +9,84 @@ function ResultsState({ results, fileData }) {
     setExpandedCats(prev => ({ ...prev, [catName]: !prev[catName] }));
   };
 
+  const handleDownloadReport = () => {
+    const today = new Date().toISOString().split('T')[0];
+    
+    let htmlContent = `
+      <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+      <head>
+        <meta charset="utf-8">
+        <style>
+          body { font-family: 'Arial', sans-serif; color: #333; line-height: 1.6; max-width: 800px; margin: 0 auto; }
+          h1 { color: #1E3A8A; text-align: center; border-bottom: 2px solid #E5E7EB; padding-bottom: 10px; }
+          h2 { color: #2563EB; margin-top: 30px; border-bottom: 1px solid #E5E7EB; padding-bottom: 5px; }
+          h3 { color: #4B5563; margin-top: 20px; text-transform: uppercase; }
+          .score-box { background: #EEF2FF; padding: 15px; border-radius: 8px; text-align: center; font-size: 18px; font-weight: bold; margin: 20px 0; border: 1px solid #C7D2FE; }
+          .issue-card { background: #FEF2F2; padding: 10px 15px; border-left: 4px solid #EF4444; margin-bottom: 15px; }
+          .issue-title { font-weight: bold; color: #B91C1C; margin: 0 0 5px 0; }
+          .issue-desc { margin: 0; font-size: 14px; }
+          ul { margin-top: 5px; }
+        </style>
+      </head>
+      <body>
+        <h1>RESUME AI ANALYSIS REPORT</h1>
+        <p style="text-align: center; color: #6B7280; font-size: 12px;">Generated on: ${today}</p>
+        
+        <div class="score-box">
+          <span style="color: #6B7280;">ATS MATCH SCORE:</span> <span style="color: #1D4ED8; font-size: 24px;">${results.score}/100</span><br>
+          <span style="font-size: 14px; font-weight: normal; color: #EF4444;">${results.issuesCount} Issues Found</span>
+        </div>
+
+        <h2>core competencies & market predictions</h2>
+        
+        <p><b>Detected Skills:</b> ${results.detectedSkills?.length ? results.detectedSkills.join(', ') : 'None detected'}</p>
+        
+        <p><b>Top Job Matches:</b></p>
+        <ul>
+          ${results.jobRecommendations?.length ? results.jobRecommendations.map(j => `<li>${j}</li>`).join('') : '<li>None predicted</li>'}
+        </ul>
+
+        <p><b>Missing Industry Skills:</b> <span style="color: #EF4444;">${results.skillGapAnalysis?.missing?.join(', ') || 'None'}</span></p>
+        <p><b>Recruiter Advice:</b> <i>"${results.skillGapAnalysis?.advice || 'N/A'}"</i></p>
+
+        <h2>detailed actionable feedback</h2>
+    `;
+    
+    if (results.categories) {
+      results.categories.forEach(cat => {
+        const catIssues = cat.issues?.filter(i => i.hasIssue);
+        if (catIssues && catIssues.length > 0) {
+          htmlContent += `<h3>${cat.name}</h3>`;
+          catIssues.forEach(i => {
+            htmlContent += `
+              <div class="issue-card">
+                <p class="issue-title">⚠️ ${i.name}</p>
+                <p class="issue-desc">${i.description || 'Review this section for formatting issues.'}</p>
+              </div>
+            `;
+          });
+        }
+      });
+    }
+
+    if (results.issuesCount === 0) {
+      htmlContent += `<p style="color: #10B981; font-weight: bold; text-align: center; margin-top: 40px;">✅ No structural or content issues found! Your resume is perfectly optimized.</p>`;
+    }
+
+    htmlContent += `</body></html>`;
+
+    // Trigger download as .doc using application/msword type
+    const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ResumeAI_Report_${today}.doc`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   if (!results) return null;
 
   return (
@@ -94,8 +172,11 @@ function ResultsState({ results, fileData }) {
           ))}
         </div>
 
-        <button className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20">
-          Unlock Full Report
+        <button 
+          onClick={handleDownloadReport}
+          className="w-full py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-semibold rounded-xl transition-colors flex items-center justify-center gap-2 shadow-md shadow-emerald-500/20"
+        >
+          Download Full Report
           <MapPin className="w-4 h-4" />
         </button>
       </div>
@@ -184,6 +265,44 @@ function ResultsState({ results, fileData }) {
                 {results.skillGapAnalysis?.advice || "Ensure your resume clearly quantifies impact and displays modern industry technologies to bridge any potential gaps."}
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Detailed Feedback Panel (Category Issues) */}
+        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm mt-2">
+          <div className="flex items-center gap-3 mb-6">
+            <h3 className="text-xl font-bold text-slate-800">Actionable Feedback</h3>
+            <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">{results.issuesCount} Issues</span>
+          </div>
+
+          <div className="space-y-6">
+            {results.categories?.filter(c => c.issues && c.issues.some(i => i.hasIssue)).map((cat, idx) => (
+              <div key={idx} className="border-l-2 border-slate-200 pl-4 py-1">
+                <h4 className="text-sm font-bold text-slate-400 tracking-wider uppercase mb-4">{cat.name}</h4>
+                <div className="space-y-4">
+                  {cat.issues.filter(i => i.hasIssue).map((issue, i) => (
+                    <div key={i} className="bg-slate-50/50 rounded-xl p-4 border border-slate-100">
+                      <div className="flex items-center gap-2 mb-2">
+                        <X className="w-4 h-4 text-red-500 stroke-[3]" />
+                        <h5 className="font-semibold text-slate-800">{issue.name}</h5>
+                      </div>
+                      <p className="text-slate-600 text-sm leading-relaxed ml-6">
+                        {issue.description || "Review this section of your resume to ensure it meets industry standards."}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+            
+            {/* Empty state if no issues */}
+            {results.issuesCount === 0 && (
+              <div className="p-6 text-center bg-emerald-50 rounded-2xl border border-emerald-100">
+                <Check className="w-8 h-8 text-emerald-500 mx-auto mb-3" />
+                <h4 className="font-bold text-emerald-800 mb-1">Perfect Score!</h4>
+                <p className="text-emerald-700 text-sm">We couldn't find any structural or content issues with your resume.</p>
+              </div>
+            )}
           </div>
         </div>
 

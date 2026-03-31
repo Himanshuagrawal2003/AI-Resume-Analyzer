@@ -16,6 +16,11 @@ function ScoreDashboard() {
   useEffect(() => {
     if(!resumeData || !resumeData.extracted_text) return;
     
+    // Instantly switch back to Loading state for seamless consecuitive uploads
+    setIsLoading(true);
+    setAnalysisResults(null);
+    setError(null);
+
     // Call our new analyze endpoint
     const fetchAnalysis = async () => {
       try {
@@ -48,10 +53,10 @@ function ScoreDashboard() {
               categories: [
                 {
                   name: "CONTENT", score: 60, status: 'warning', issues: [
-                    { name: "ATS Parse Rate", hasIssue: false },
-                    { name: "Quantifying Impact", hasIssue: true },
-                    { name: "Repetition", hasIssue: true },
-                    { name: "Spelling & Grammar", hasIssue: true }
+                    { name: "ATS Parse Rate", hasIssue: false, description: "Your resume text was easily readable by standard tracking systems." },
+                    { name: "Quantifying Impact", hasIssue: true, description: "Most of your bullet points lack measurable metrics. Add numbers, percentages, or dollar amounts to demonstrate the true scale of your achievements." },
+                    { name: "Repetition", hasIssue: true, description: "You used the action verb 'Managed' 6 times. Try varying your vocabulary with words like 'Orchestrated', 'Directed', or 'Spearheaded' to keep the recruiter engaged." },
+                    { name: "Action Verbs", hasIssue: true, description: "Some bullet points start with weak phrases like 'Responsible for'. Always start with a strong action verb." }
                   ]
                 },
                 { name: "SECTIONS", score: 100, status: 'success', issues: [] },

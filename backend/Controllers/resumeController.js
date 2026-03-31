@@ -6,6 +6,8 @@ const path = require('path');
 const { GoogleGenAI } = require('@google/genai');
 const Resume = require('../models/Resume');
 
+const mongoose = require('mongoose');
+
 // Configure Multer for file uploads
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -42,18 +44,27 @@ exports.uploadResume = async (req, res) => {
     const dataBuffer = fs.readFileSync(req.file.path);
     const data = await pdfParse(dataBuffer);
 
-    // Save exact extracted payload to MongoDB
-    const newResume = await Resume.create({
-      filename: req.file.filename,
-      originalName: req.file.originalname,
-      extractedText: data.text
-    });
+    let dbId = null;
+    
+    // Save to MongoDB ONLY if database is connected
+    try {
+      if (mongoose.connection.readyState === 1) {
+        const newResume = await Resume.create({
+          filename: req.file.filename,
+          originalName: req.file.originalname,
+          extractedText: data.text
+        });
+        dbId = newResume._id;
+      }
+    } catch (dbErr) {
+      console.warn("DB Save skipped: ", dbErr.message);
+    }
     
     res.status(200).json({
       success: true,
       message: 'Resume uploaded and processed successfully',
       data: {
-        id: newResume._id,
+        id: dbId,
         filename: req.file.filename,
         path: req.file.path,
         text_preview: data.text.substring(0, 200) + '...', // Just a preview for now
@@ -105,7 +116,11 @@ Return the result strictly as a valid JSON object matching this exact structure:
       "score": number (0-100 for this category),
       "status": "success" | "warning" | "danger",
       "issues": [
-        { "name": "short issue name (e.g. ATS Parse Rate, Quantifying Impact)", "hasIssue": boolean (true if problematic, false if good) }
+        { 
+          "name": "short issue name (e.g. ATS Parse Rate, Quantifying Impact)", 
+          "hasIssue": boolean (true if problematic, false if good),
+          "description": "If hasIssue is true, write 1-2 detailed sentences explaining exactly what is wrong and how to fix it."
+        }
       ]
     },
     {
@@ -144,9 +159,11 @@ ${text}
     const aiText = response.text; 
     const aiJson = JSON.parse(aiText);
 
-    // Update the database record with the full AI analysis if an ID was passed
-    if (resumeId) {
-      await Resume.findByIdAndUpdate(resumeId, { aiAnalysis: aiJson });
+    // Update the database record ONLY if MongoDB is connected and we have a valid ID
+    if (resumeId && mongoose.connection.readyState === 1) {
+      try {
+        await Resume.findByIdAndUpdate(resumeId, { aiAnalysis: aiJson });
+      } catch (dbErr) {}
     }
 
     res.status(200).json({
@@ -157,6 +174,15 @@ ${text}
 
   } catch (error) {
     console.error('Error analyzing resume with Gemini:', error);
-    res.status(500).json({ success: false, message: error.message || 'Server error processing the PDF document' });
+    
+    // Check for Google Gemini 429 Quota/Rate Limit Exhausted
+    if (error.status === 429 || (error.message && error.message.includes('429'))) {
+      return res.status(429).json({ 
+        success: false, 
+        message: "Google Gemini Free Tier Rate Limit hit (Too many requests in a short time). Please wait 15 seconds and try uploading again!" 
+      });
+    }
+
+    res.status(500).json({ success: false, message: error.message || 'Server error during AI analysis' });
   }
 };
