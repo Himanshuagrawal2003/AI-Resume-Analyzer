@@ -16,13 +16,13 @@ function ScoreDashboard() {
   useEffect(() => {
     if(!resumeData || !resumeData.extracted_text) return;
     
-    // Instantly switch back to Loading state for seamless consecuitive uploads
-    setIsLoading(true);
-    setAnalysisResults(null);
-    setError(null);
-
     // Call our new analyze endpoint
     const fetchAnalysis = async () => {
+      // Instantly switch back to Loading state for seamless consecuitive uploads
+      setIsLoading(true);
+      setAnalysisResults(null);
+      setError(null);
+      
       try {
         const response = await axios.post('http://localhost:5000/api/resume/analyze', {
           text: resumeData.extracted_text,
@@ -66,7 +66,7 @@ function ScoreDashboard() {
             });
             setIsLoading(false);
             // Notify user about API Key
-            alert("No API Key found! Showing mock data. Please add GEMINI_API_KEY to backend/.env");
+            alert("No API Key found! Showing mock data. Please add GROQ_API_KEY to backend/.env");
           }, 3500);
         } else {
            setError(err.response?.data?.message || "Failed to analyze resume");
@@ -97,7 +97,7 @@ function ScoreDashboard() {
              <button onClick={() => window.location.href='/'} className="mt-8 px-8 py-3 bg-blue-600 text-white rounded-full shadow-lg font-medium hover:bg-blue-700 transition-colors">Start Over</button>
            </div>
         ) : (
-          <ResultsState results={analysisResults} fileData={resumeData} />
+          <ResultsState results={analysisResults} />
         )}
       </div>
     </div>

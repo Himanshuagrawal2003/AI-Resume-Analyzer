@@ -1,234 +1,159 @@
-<h1 align="center">🤖 AI Resume Analyzer & Job Matcher</h1>
+# 🤖 AI Resume Analyzer (ATS Checker)
 
-<p align="center">
-  An intelligent <b>AI-powered Resume Analyzer</b> that helps job seekers improve their resumes and discover suitable job roles.<br/>
-  Built with the <b>MERN Stack</b> and a clean <b>React + Tailwind CSS</b> interface.
-</p>
+> 🚀 Improve your resume’s ATS score using AI-powered analysis and get shortlisted faster
 
-<p align="center">
-  <img src="https://img.shields.io/badge/MERN-Fullstack-blue?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/AI-Resume%20Analysis-purple?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/TailwindCSS-Responsive-blueviolet?style=for-the-badge"/>
-  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge"/>
-</p>
+A full-stack AI-powered web application that analyzes resumes and evaluates their compatibility with Applicant Tracking Systems (ATS).
 
----
-
-## 📌 Overview
-
-**AI Resume Analyzer** is a smart web application that evaluates resumes using **NLP techniques** and provides actionable insights such as:
-
-* ATS compatibility score
-* Skill extraction
-* Skill gap detection
-* Job recommendations based on resume skills
-
-The platform helps **students and job seekers optimize their resumes and align them with industry job requirements.**
+Built using the MERN stack and integrated with LLM (Llama 3 via Groq), this project helps users improve their resumes by providing actionable insights and increasing their chances of getting shortlisted.
 
 ---
 
 ## 🚀 Key Features
 
-### 📄 Resume Upload & Parsing
-
-* Upload resumes in **PDF format**
-* Extracts text using **pdf-parse**
-* Automatically processes resume data for analysis
-
-### 📊 ATS Score Analysis
-
-* Calculates **Applicant Tracking System (ATS)** compatibility
-* Evaluates:
-
-  * Keywords
-  * Resume sections
-  * Skills
-  * Formatting
-
-### 🧠 Skill Extraction
-
-* Detects important **technical and professional skills**
-* Uses NLP techniques to identify technologies and keywords
-
-### ⚠️ Skill Gap Analysis
-
-* Compares extracted skills with **job requirements**
-* Identifies missing skills for targeted roles
-
-### 🎯 Smart Job Matching
-
-* Suggests job roles based on **skill matching algorithm**
-* Displays **match percentage** for recommended jobs
-
-### 📱 Responsive UI
-
-* Clean dashboard design
-* Fully responsive layout
-* Built with **Tailwind CSS**
+* 📄 Upload PDF resumes and extract content automatically
+* 🧠 AI-based ATS score generation (0–100)
+* 🔍 Detects key technical skills from resume
+* ⚠️ Identifies missing skills and improvement areas
+* 📝 Provides structured feedback for resume improvement
+* ⚡ Fast AI responses using Groq (Llama 3)
 
 ---
 
 ## 🛠️ Tech Stack
 
-| Layer              | Technologies                                    |
-| ------------------ | ----------------------------------------------- |
-| **Frontend**       | React.js (Vite), Tailwind CSS, React Router DOM |
-| **Backend**        | Node.js, Express.js                             |
-| **Database**       | MongoDB (Mongoose)                              |
-| **File Upload**    | Multer                                          |
-| **Resume Parsing** | pdf-parse                                       |
-| **NLP Processing** | Natural                                         |
-| **API Handling**   | Axios                                           |
+**Frontend**
+
+* React.js (Vite)
+* Tailwind CSS
+* Framer Motion
+
+**Backend**
+
+* Node.js
+* Express.js
+* MongoDB
+
+**AI & Tools**
+
+* Llama 3 (via Groq API)
+* pdf-parse
+* Multer (file upload)
 
 ---
 
-## 🧠 System Workflow
+## 🏗️ How It Works
 
-```text
-Upload Resume
-      ↓
-Resume Text Extraction
-      ↓
-Skill Detection
-      ↓
-ATS Score Calculation
-      ↓
-Skill Gap Analysis
-      ↓
-Job Recommendation
-```
+1. User uploads a resume (PDF)
+
+2. Backend extracts text using pdf-parse
+
+3. AI model analyzes the resume
+
+4. System returns:
+
+   * ATS Score
+   * Detected Skills
+   * Missing Skills
+   * Improvement Suggestions
+
+5. Results displayed in an interactive dashboard
+
+---
+
+## 📸 Screenshots
+
+<p align="center">
+  <table>
+    <tr>
+      <td align="center">
+        <img src="https://i.ibb.co/fd0HqZWL/home.png" width="400"/><br/>
+        <b>🏠 Home Page</b>
+      </td>
+      <td align="center">
+        <img src="https://i.ibb.co/tPNsSnkZ/dashboard.png" width="400"/><br/>
+        <b>📊 ATS Dashboard</b>
+      </td>
+    </tr>
+  </table>
+</p>
 
 ---
 
 ## 📁 Project Structure
 
-```bash
-ai-resume-analyzer
+```text
+AI-Resume-Analyzer/
 │
-├── frontend
-│   │
-│   ├── src
-│   │   ├── components
-│   │   │      Navbar.jsx
-│   │   │      ResumeUpload.jsx
-│   │   │      JobCard.jsx
-│   │   │
-│   │   ├── pages
-│   │   │      Home.jsx
-│   │   │      Upload.jsx
-│   │   │      Dashboard.jsx
-│   │   │
-│   │   ├── services
-│   │   │      api.js
-│   │   │
-│   │   └── App.jsx
+├── ⚙️ backend/              # Express server, APIs, AI logic
+│   ├── controllers/
+│   ├── models/
+│   ├── routes/
+│   └── server.js
 │
-└── backend
-    │
-    ├── controllers
-    ├── routes
-    ├── models
-    ├── utils
-    ├── config
-    └── server.js
+├── 🎨 frontend/             # React (Vite) application
+│   ├── src/
+│   │   ├── components/
+│   │   ├── pages/
+│   │   └── utils/
+│   └── index.html
+│
+└── 📄 README.md
 ```
 
 ---
 
-## ⚙️ Installation & Setup
-
-### 1️⃣ Clone the Repository
+## ⚙️ Run Locally
 
 ```bash
-git clone https://github.com/your-username/ai-resume-analyzer.git
-cd ai-resume-analyzer
+# Clone repo
+git clone https://github.com/Himanshuagrawal2003/AI-Resume-Analyzer.git
+
+# Install dependencies
+cd ai-resume-analyzer/backend && npm install
+cd ../frontend && npm install
 ```
 
----
+Create `.env` in backend:
 
-### 2️⃣ Install Dependencies
-
-#### Backend
-
-```bash
-cd backend
-npm install
-```
-
-#### Frontend
-
-```bash
-cd ../frontend
-npm install
-```
-
----
-
-### 3️⃣ Environment Variables
-
-Create a `.env` file inside the **backend** folder:
-
-```
+```env
 PORT=5000
-MONGO_URI=your_mongodb_connection_string
+MONGODB_URI=mongodb://localhost:27017/ai_resume_analyzer
+GROQ_API_KEY=your_api_key
 ```
 
----
-
-## ▶️ Run the Project
-
-### Start Backend
+Run servers:
 
 ```bash
+# Backend
 cd backend
 npm run dev
-```
 
-### Start Frontend
-
-```bash
+# Frontend
 cd frontend
 npm run dev
 ```
 
-Open in browser:
+---
 
-👉 **http://localhost:5173**
+## 💡 Why This Project?
+
+* 💼 Solves a real-world recruitment problem
+* 🤖 Demonstrates LLM + full-stack integration
+* ⚡ Focus on performance and user experience
+* 🧩 Built as a production-like application
 
 ---
 
-## 🖼️ Screenshots
-
-| Home                          | Resume Upload                     | ATS Score                         |
-| ----------------------------- | --------------------------------- | --------------------------------- |
-| ![Home](screenshots/home.png) | ![Upload](screenshots/upload.png) | ![ATS](screenshots/ats-score.png) |
-
-| Job Matching                       |
-| ---------------------------------- |
-| ![Jobs](screenshots/job-match.png) |
-
----
-
-## 📦 Deployment
-
-This project can be deployed using:
-
-* **Frontend:** Vercel
-* **Backend:** Render / Railway
-* **Database:** MongoDB Atlas
-
----
-
-## 👨‍💻 Author
+## 👨‍💻 Developer
 
 **Himanshu Agrawal**
-B.Tech Computer Science Engineering
+B.Tech CSE Student
 
-📧 Email: [himanshuagrawal7766@gmail.com](mailto:himanshuagrawal7766@gmail.com)
-💼 GitHub: [@Himanshuagrawal2003](https://github.com/Himanshuagrawal2003)
+* 🔗 GitHub: https://github.com/Himanshuagrawal2003
+* 📧 Email: [himanshuagrawal7766@gmail.com](mailto:himanshuagrawal7766@gmail.com)
 
 ---
 
-## ⭐ Support
-
-If you found this project useful, consider giving it a **⭐ on GitHub**.
+<p align="center">
+⭐ If you found this project useful, consider giving it a star!
+</p>

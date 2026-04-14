@@ -3,7 +3,7 @@ const rawPdfParse = require('pdf-parse');
 const pdfParse = typeof rawPdfParse === 'function' ? rawPdfParse : (rawPdfParse.default || rawPdfParse.PDFParse || rawPdfParse);
 const fs = require('fs');
 const path = require('path');
-const { GoogleGenAI } = require('@google/genai');
+const Groq = require('groq-sdk');
 const Resume = require('../models/Resume');
 
 const mongoose = require('mongoose');
@@ -86,16 +86,16 @@ exports.analyzeResume = async (req, res) => {
       return res.status(400).json({ success: false, message: 'No resume text provided for analysis' });
     }
 
-    if (!process.env.GEMINI_API_KEY || process.env.GEMINI_API_KEY === 'your_gemini_api_key_here' || process.env.GEMINI_API_KEY.trim() === '') {
+    if (!process.env.GROQ_API_KEY || process.env.GROQ_API_KEY === 'your_groq_api_key_here' || process.env.GROQ_API_KEY.trim() === '') {
       return res.status(400).json({ 
         success: false, 
-        message: 'GEMINI_API_KEY is missing or invalid in backend/.env file. Please add your actual Google API key to continue.',
+        message: 'GROQ_API_KEY is missing or invalid in backend/.env file. Please add your actual Groq API key to continue.',
         // Send fake data fallback so UI doesn't break if they want to test without key immediately
         fakeFallback: true
       });
     }
 
-    const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+    const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
     const prompt = `You are an expert ATS (Applicant Tracking System) and senior technical recruiter. 
 Analyze the provided resume text and grade it out of 100. 
@@ -148,15 +148,13 @@ Resume Text:
 ${text}
 `;
 
-    const response = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
-        contents: prompt,
-        config: {
-            responseMimeType: "application/json"
-        }
+    const response = await groq.chat.completions.create({
+        messages: [{ role: 'user', content: prompt }],
+        model: 'llama-3.3-70b-versatile',
+        response_format: { type: 'json_object' }
     });
 
-    const aiText = response.text; 
+    const aiText = response.choices[0]?.message?.content; 
     const aiJson = JSON.parse(aiText);
 
     // Update the database record ONLY if MongoDB is connected and we have a valid ID
@@ -173,16 +171,37 @@ ${text}
     });
 
   } catch (error) {
-    console.error('Error analyzing resume with Gemini:', error);
+    console.error('Error analyzing resume with Groq:', error);
     
-    // Check for Google Gemini 429 Quota/Rate Limit Exhausted
+    // Check for Groq Rate Limit Exhausted
     if (error.status === 429 || (error.message && error.message.includes('429'))) {
       return res.status(429).json({ 
         success: false, 
-        message: "Google Gemini Free Tier Rate Limit hit (Too many requests in a short time). Please wait 15 seconds and try uploading again!" 
+        message: "Groq API Rate Limit hit. Please wait a few moments and try analyzing again." 
       });
     }
 
-    res.status(500).json({ success: false, message: error.message || 'Server error during AI analysis' });
+    let cleanMessage = error.message || 'Server error during AI analysis';
+    
+    // Sometimes Google's SDK throws a parsed JSON string as the message
+    try {
+      if (cleanMessage.startsWith('{') && cleanMessage.includes('"error"')) {
+        const parsedError = JSON.parse(cleanMessage);
+        if (parsedError.error && parsedError.error.message) {
+          cleanMessage = parsedError.error.message;
+        }
+      }
+    } catch (e) {
+      // ignore JSON parse errors
+    }
+
+    if (error.status === 503 || cleanMessage.includes('503')) {
+      return res.status(503).json({
+        success: false,
+        message: "The AI model is currently experiencing high demand and is busy. Please try again in a few moments."
+      });
+    }
+
+    res.status(500).json({ success: false, message: cleanMessage });
   }
 };

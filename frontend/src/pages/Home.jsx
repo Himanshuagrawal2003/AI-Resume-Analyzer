@@ -8,7 +8,7 @@ import Footer from "../components/layout/Footer"
 
 function Home() {
     return (
-        <div className="font-sans">
+        <div className="font-sans overflow-x-hidden">
             <Navbar />
             <HeroSection />
             <SocialProof />

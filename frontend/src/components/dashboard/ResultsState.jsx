@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Check, X, ChevronDown, ChevronUp, MapPin, Target, Zap, AlertTriangle, Briefcase, Code } from 'lucide-react';
 
-function ResultsState({ results, fileData }) {
+function ResultsState({ results }) {
   const [expandedCats, setExpandedCats] = useState({ CONTENT: true });
 
   const toggleCat = (catName) => {
@@ -90,11 +90,11 @@ function ResultsState({ results, fileData }) {
   if (!results) return null;
 
   return (
-    <div className="w-full flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+    <div className="w-full flex flex-col lg:flex-row gap-5 lg:gap-8 items-start">
       
       {/* Left Sidebar (ATS Score & Categories) */}
-      <div className="w-full lg:w-80 bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col shrink-0">
-        <div className="text-center mb-8">
+      <div className="w-full lg:w-80 lg:sticky lg:top-28 bg-white rounded-3xl p-5 md:p-6 border border-slate-200 shadow-sm flex flex-col shrink-0 z-10">
+        <div className="text-center mb-6 md:mb-8">
           <h2 className="text-xl font-medium text-slate-700 mb-4">ATS Match Score</h2>
           
           <div className="relative w-40 h-20 overflow-hidden mx-auto mb-2">
@@ -188,7 +188,7 @@ function ResultsState({ results, fileData }) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           
           {/* Detected Skills */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-5 md:p-8 border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center">
                 <Code className="w-5 h-5"/>
@@ -208,7 +208,7 @@ function ResultsState({ results, fileData }) {
           </div>
 
           {/* Job Recommendations */}
-          <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm">
+          <div className="bg-white rounded-3xl p-5 md:p-8 border border-slate-200 shadow-sm">
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center">
                 <Briefcase className="w-5 h-5"/>
@@ -230,7 +230,7 @@ function ResultsState({ results, fileData }) {
         </div>
 
         {/* Skill Gap Analysis Full Width */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+        <div className="bg-white rounded-3xl p-5 md:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
           {/* Decorative warning accent */}
           <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/5 blur-3xl rounded-full"></div>
 
@@ -269,7 +269,7 @@ function ResultsState({ results, fileData }) {
         </div>
 
         {/* Detailed Feedback Panel (Category Issues) */}
-        <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm mt-2">
+        <div className="bg-white rounded-3xl p-5 md:p-8 border border-slate-200 shadow-sm mt-2">
           <div className="flex items-center gap-3 mb-6">
             <h3 className="text-xl font-bold text-slate-800">Actionable Feedback</h3>
             <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-full text-xs font-bold">{results.issuesCount} Issues</span>

@@ -58,26 +58,26 @@ function ResumeUpload() {
           ${isUploading ? 'opacity-80 pointer-events-none' : 'cursor-pointer'}
         `}
       >
-        <div className="p-12 text-center flex flex-col items-center relative z-10">
+        <div className="p-10 md:p-12 text-center flex flex-col items-center flex-1 w-full justify-center relative z-10">
           <input {...getInputProps()} />
           
-          <div className={`w-20 h-20 rounded-2xl flex items-center justify-center mb-6 transition-all duration-500
+          <div className={`w-20 h-20 md:w-24 md:h-24 rounded-2xl flex items-center justify-center mb-6 md:mb-8 transition-all duration-500
             ${isDragActive ? 'bg-blue-600 scale-110 shadow-lg shadow-blue-500/30' : 'bg-white shadow-xl shadow-slate-200/50 group-hover:scale-110 group-hover:bg-blue-50'}
           `}>
              {isUploading ? (
-               <Loader2 className="w-10 h-10 text-blue-600 animate-spin" />
+               <Loader2 className="w-10 h-10 md:w-12 md:h-12 text-blue-600 animate-spin" />
              ) : isDragActive ? (
-               <Upload className="w-10 h-10 text-white" />
+               <Upload className="w-10 h-10 md:w-12 md:h-12 text-white" />
              ) : (
-               <FileType className="w-10 h-10 text-blue-600" />
+               <FileType className="w-10 h-10 md:w-12 md:h-12 text-blue-600" />
              )}
           </div>
 
-          <h3 className="text-2xl font-bold text-slate-800 mb-3 tracking-tight">
+          <h3 className="text-2xl md:text-3xl font-bold text-slate-800 mb-4 md:mb-3 tracking-tight">
             {isUploading ? "Uploading Resume..." : isDragActive ? "Drop Resume Here" : "Upload your resume"}
           </h3>
           
-          <p className="text-slate-500 font-medium max-w-xs leading-relaxed">
+          <p className="text-base md:text-lg text-slate-500 font-medium max-w-xs leading-relaxed">
             {isUploading 
               ? "Please wait while we securely process your document."
               : "Drag & drop your PDF here, or click to browse files."
