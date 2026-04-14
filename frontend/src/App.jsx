@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom"
 import Home from "./pages/Home"
 import ScoreDashboard from "./pages/ScoreDashboard"
 
+import NotFound from "./pages/NotFound"
+
 function App() {
   return (
     <BrowserRouter>
@@ -10,6 +12,7 @@ function App() {
 
         <Route path="/" element={<Home />} />
         <Route path="/score" element={<ScoreDashboard />} />
+        <Route path="*" element={<NotFound />} />
 
       </Routes>
 
