@@ -24,7 +24,7 @@ function ScoreDashboard() {
       setError(null);
       
       try {
-        const response = await axios.post('http://localhost:5000/api/resume/analyze', {
+        const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/resume/analyze`, {
           text: resumeData.extracted_text,
           resumeId: resumeData.id
         });

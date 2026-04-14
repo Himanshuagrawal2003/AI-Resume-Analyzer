@@ -53,7 +53,7 @@ function Navbar({ isDashboard = false }) {
     formData.append('resume', file);
 
     try {
-      const response = await axios.post('http://localhost:5000/api/resume/upload', formData, {
+      const response = await axios.post(`${import.meta.env.VITE_API_URL}/api/resume/upload`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
